@@ -5,12 +5,14 @@ const cors = require("cors");
 
 const app = express();
 
-app.use(cors());
 app.use((req, res, next) => {
   console.log("Incoming request:", req.method, req.path);
   console.log("Origin:", req.headers.origin);
   next();
 });
+
+app.use(cors());
+app.options("*", cors());
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -18,19 +20,26 @@ const upload = multer({
 });
 
 app.get("/", (req, res) => {
-  res.json({ status: "ok", message: "GiahMan API is running 🌱" });
+  res.json({
+    status: "ok",
+    message: "GiahMan API is running 🌱",
+  });
 });
 
 app.post("/identify", upload.single("image"), async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: "Image is required" });
+      return res.status(400).json({
+        error: "Image is required",
+      });
     }
 
     const apiKey = process.env.PLANTNET_API_KEY;
 
     if (!apiKey) {
-      return res.status(500).json({ error: "API key is not configured" });
+      return res.status(500).json({
+        error: "API key is not configured",
+      });
     }
 
     const form = new FormData();
@@ -41,6 +50,8 @@ app.post("/identify", upload.single("image"), async (req, res) => {
 
     form.append("images", imageBlob, "plant.jpg");
     form.append("organs", "auto");
+
+    console.log("Sending image to PlantNet...");
 
     const response = await fetch(
       "https://my-api.plantnet.org/v2/identify/all?api-key=" +
@@ -53,10 +64,19 @@ app.post("/identify", upload.single("image"), async (req, res) => {
 
     const result = await response.text();
 
-    res.status(response.status).type("application/json").send(result);
+    console.log("PlantNet status:", response.status);
+
+    res
+      .status(response.status)
+      .type("application/json")
+      .send(result);
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Plant identification failed" });
+    console.error("IDENTIFY SERVER ERROR:", error);
+
+    res.status(500).json({
+      error: "Plant identification failed",
+    });
   }
 });
 
