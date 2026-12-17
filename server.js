@@ -40,7 +40,7 @@ app.post("/identify-gemini", async (req, res) => {
     if (!apiKey) {
       return res.status(500).json({ error: "Gemini API key is missing" });
     }
-
+    console.log("Sending request to Gemini...");
     const response = await fetch(
      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" +
         encodeURIComponent(apiKey),
@@ -66,7 +66,8 @@ app.post("/identify-gemini", async (req, res) => {
         })
       }
     );
-
+    
+    console.log("Gemini HTTP status:", response.status);
     const result = await response.json();
 
     if (!response.ok) {
