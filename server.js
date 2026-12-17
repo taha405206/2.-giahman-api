@@ -30,6 +30,7 @@ app.get("/", (req, res) => {
 app.post("/identify-gemini", async (req, res) => {
   try {
     const { image, mimeType } = req.body;
+    console.log("IMAGE RECEIVED:", !!image, "SIZE:", image?.length);
 
     if (!image) {
       return res.status(400).json({ error: "Image is required" });
