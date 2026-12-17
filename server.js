@@ -27,10 +27,11 @@ app.get("/", (req, res) => {
   });
 });
 
-// شناسایی با Gemini
-app.post("/identify-gemini", upload.single("image"), async (req, res) => {
+app.post("/identify-gemini", async (req, res) => {
   try {
-    if (!req.file) {
+    const { image, mimeType } = req.body;
+
+    if (!image) {
       return res.status(400).json({ error: "Image is required" });
     }
 
@@ -39,8 +40,6 @@ app.post("/identify-gemini", upload.single("image"), async (req, res) => {
     if (!apiKey) {
       return res.status(500).json({ error: "Gemini API key is missing" });
     }
-
-    const base64Image = req.file.buffer.toString("base64");
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
@@ -58,8 +57,8 @@ app.post("/identify-gemini", upload.single("image"), async (req, res) => {
               },
               {
                 inline_data: {
-                  mime_type: req.file.mimetype,
-                  data: base64Image
+                  mime_type: mimeType || "image/jpeg",
+                  data: image
                 }
               }
             ]
@@ -82,7 +81,6 @@ app.post("/identify-gemini", upload.single("image"), async (req, res) => {
     res.status(500).json({ error: "Gemini identification failed" });
   }
 });
-
 // شناسایی با PlantNet
 app.post("/identify", upload.single("image"), async (req, res) => {
   try {
