@@ -27,47 +27,51 @@ app.get("/", (req, res) => {
   });
 });
 
-app.post("/identify-gemini", async (req, res) => {
+app.post("/identify-gemini", upload.single("image"), async (req, res) => {
   try {
-    const { image, mimeType } = req.body;
-    console.log("IMAGE RECEIVED:", !!image, "SIZE:", image?.length);
-
-    if (!image) {
+    if (!req.file) {
       return res.status(400).json({ error: "Image is required" });
     }
+
+    const image = req.file.buffer.toString("base64");
+    const mimeType = req.file.mimetype || "image/jpeg";
+
+    console.log("IMAGE RECEIVED:", true, "SIZE:", req.file.size);
 
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({ error: "Gemini API key is missing" });
     }
+
     console.log("Sending request to Gemini...");
- const response = await fetch(
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" +
-    encodeURIComponent(apiKey),
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      contents: [{
-        parts: [
-          {
-            text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
-          },
-          {
-            inline_data: {
-              mime_type: mimeType || "image/jpeg",
-              data: image
-            }
-          }
-        ]
-      }]
-    })
-  }
-);
-    
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" +
+        encodeURIComponent(apiKey),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              {
+                text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
+              },
+              {
+                inline_data: {
+                  mime_type: mimeType,
+                  data: image
+                }
+              }
+            ]
+          }]
+        })
+      }
+    );
+
     console.log("Gemini HTTP status:", response.status);
     const result = await response.json();
 
