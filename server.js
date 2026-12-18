@@ -42,31 +42,31 @@ app.post("/identify-gemini", async (req, res) => {
       return res.status(500).json({ error: "Gemini API key is missing" });
     }
     console.log("Sending request to Gemini...");
-    const response = await fetch(
-     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key="
-        encodeURIComponent(apiKey),
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              {
-                text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
-              },
-              {
-                inline_data: {
-                  mime_type: mimeType || "image/jpeg",
-                  data: image
-                }
-              }
-            ]
-          }]
-        })
-      }
-    );
+ const response = await fetch(
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" +
+    encodeURIComponent(apiKey),
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          {
+            text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
+          },
+          {
+            inline_data: {
+              mime_type: mimeType || "image/jpeg",
+              data: image
+            }
+          }
+        ]
+      }]
+    })
+  }
+);
     
     console.log("Gemini HTTP status:", response.status);
     const result = await response.json();
