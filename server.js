@@ -2,10 +2,24 @@ const express = require("express");
 const multer = require("multer");
 const cors = require("cors");
 
-const app = express();
 app.use((req, res, next) => {
-  console.log("REQUEST:", req.method, req.path);
-  console.log("ORIGIN:", req.headers.origin);
+  console.log("REQ_START:", req.method, req.url);
+  console.log("REQ_ORIGIN:", req.headers.origin);
+
+  req.on("aborted", () => {
+    console.log("REQ_ABORTED:", req.method, req.url);
+  });
+
+  res.on("finish", () => {
+    console.log("RES_FINISH:", req.method, req.url,
+      "status:", res.statusCode);
+  });
+
+  res.on("close", () => {
+    console.log("RES_CLOSE:", req.method, req.url,
+      "finished:", res.writableFinished);
+  });
+
   next();
 });
 
