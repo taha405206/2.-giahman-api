@@ -2,6 +2,8 @@ const express = require("express");
 const multer = require("multer");
 const cors = require("cors");
 
+const app = express();
+
 app.use((req, res, next) => {
   console.log("REQ_START:", req.method, req.url);
   console.log("REQ_ORIGIN:", req.headers.origin);
