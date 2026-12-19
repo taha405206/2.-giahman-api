@@ -35,7 +35,30 @@ const upload = multer({
     fileSize: 50 * 1024 * 1024,
   },
 });
+app.post("/debug-upload", (req, res) => {
+  let totalBytes = 0;
 
+  req.on("data", (chunk) => {
+    totalBytes += chunk.length;
+  });
+
+  req.on("end", () => {
+    console.log("DEBUG_UPLOAD_COMPLETE:", totalBytes);
+
+    res.status(200).json({
+      success: true,
+      receivedBytes: totalBytes
+    });
+  });
+
+  req.on("aborted", () => {
+    console.log("DEBUG_UPLOAD_ABORTED:", totalBytes);
+  });
+
+  req.on("error", (err) => {
+    console.error("DEBUG_UPLOAD_ERROR:", err.message);
+  });
+});
 app.get("/", (req, res) => {
   res.json({
     status: "ok",
