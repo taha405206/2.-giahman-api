@@ -117,21 +117,21 @@ app.post("/identify-gemini-url", async (req, res) => {
     console.log("Image received from Cloudinary:", imageBuffer.length);
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" +
-        encodeURIComponent(apiKey),
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      body: JSON.stringify({
-  generationConfig: {
-    responseMimeType: "application/json"
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" +
+  encodeURIComponent(apiKey),
+{
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
   },
-  contents: [{
-    parts: [
-      {
-        text: `تصویر را بررسی کن و فقط یک JSON معتبر به زبان فارسی برگردان:
+  body: JSON.stringify({
+    generationConfig: {
+      responseMimeType: "application/json"
+    },
+    contents: [{
+      parts: [
+        {
+          text: `تصویر را بررسی کن و فقط یک JSON معتبر به زبان فارسی برگردان:
 {
   "persianName": "نام فارسی",
   "englishName": "نام انگلیسی",
@@ -143,22 +143,24 @@ app.post("/identify-gemini-url", async (req, res) => {
   "description": "معرفی کامل و نکات نگهداری"
 }
 اگر مطمئن نیستی، در نام فارسی از عبارت «احتمالاً» استفاده کن.`
-      },
-      {
-        inline_data: {
-          mime_type: mimeType,
-          data: image
+        },
+        {
+          inline_data: {
+            mime_type: mimeType,
+            data: image
+          }
         }
-      }
-    ]
-  }]
-})
-    const result = await response.json();
+      ]
+    }]
+  })
+}
+);
 
-    console.log("Gemini HTTP status:", response.status);
+const result = await response.json();
 
-    return res.status(response.status).json(result);
+console.log("Gemini HTTP status:", response.status);
 
+return res.status(response.status).json(result);
   } catch (error) {
     console.error("Cloudinary identification error:", error);
     return res.status(500).json({
