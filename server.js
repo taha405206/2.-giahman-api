@@ -68,7 +68,93 @@ app.get("/", (req, res) => {
     message: "GiahMan API is running 🌱",
   });
 });
+app.post("/identify-gemini-url", async (req, res) => {
+  try {
+    const imageUrl = req.body.imageUrl;
 
+    if (!imageUrl) {
+      return res.status(400).json({ error: "Image URL is required" });
+    }
+
+    const parsedUrl = new URL(imageUrl);
+
+    if (
+      parsedUrl.protocol !== "https:" ||
+      parsedUrl.hostname !== "res.cloudinary.com" ||
+      !parsedUrl.pathname.startsWith("/y0phtclh/image/upload/")
+    ) {
+      return res.status(400).json({ error: "Invalid image URL" });
+    }
+
+    console.log("Downloading image from Cloudinary...");
+
+    const imageResponse = await fetch(imageUrl);
+
+    if (!imageResponse.ok) {
+      return res.status(400).json({ error: "Could not download image" });
+    }
+
+    const mimeType = imageResponse.headers.get("content-type");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
+      return res.status(400).json({ error: "Unsupported image format" });
+    }
+
+    const imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
+
+    if (imageBuffer.length > 10 * 1024 * 1024) {
+      return res.status(400).json({ error: "Image is too large" });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({ error: "Gemini API key is missing" });
+    }
+
+    const image = imageBuffer.toString("base64");
+
+    console.log("Image received from Cloudinary:", imageBuffer.length);
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" +
+        encodeURIComponent(apiKey),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              {
+                text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
+              },
+              {
+                inline_data: {
+                  mime_type: mimeType,
+                  data: image
+                }
+              }
+            ]
+          }]
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    console.log("Gemini HTTP status:", response.status);
+
+    return res.status(response.status).json(result);
+
+  } catch (error) {
+    console.error("Cloudinary identification error:", error);
+    return res.status(500).json({
+      error: "Plant identification failed"
+    });
+  }
+});
 app.post("/identify-gemini", upload.single("image"), async (req, res) => {
   try {
     if (!req.file) {
