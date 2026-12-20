@@ -186,7 +186,18 @@ app.post("/identify-gemini", upload.single("image"), async (req, res) => {
           contents: [{
             parts: [
               {
-                text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
+                text: text: `شما متخصص شناسایی و نگهداری گیاهان هستید. تصویر را بررسی کن و فقط یک JSON معتبر، بدون Markdown و بدون توضیح اضافه، به زبان فارسی برگردان با این ساختار:
+{
+  "persianName": "نام رایج فارسی گیاه",
+  "englishName": "نام انگلیسی گیاه",
+  "scientificName": "نام علمی گیاه",
+  "watering": "روش و زمان آبیاری",
+  "light": "نیاز نوری",
+  "temperature": "دمای مناسب",
+  "location": "مکان مناسب نگهداری مثل اتاق، پذیرایی یا فضای باز",
+  "description": "معرفی کامل گیاه و نکات مهم نگهداری"
+}
+اگر از شناسایی مطمئن نیستی، در نام فارسی بنویس «احتمالاً» و میزان اطمینان را در توضیحات مشخص کن.`
               },
               {
                 inline_data: {
