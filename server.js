@@ -124,24 +124,35 @@ app.post("/identify-gemini-url", async (req, res) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              {
-                text: "Identify this plant. Return its likely Persian name, scientific name, and a short description in Persian. If uncertain, say so."
-              },
-              {
-                inline_data: {
-                  mime_type: mimeType,
-                  data: image
-                }
-              }
-            ]
-          }]
-        })
+      body: JSON.stringify({
+  generationConfig: {
+    responseMimeType: "application/json"
+  },
+  contents: [{
+    parts: [
+      {
+        text: `تصویر را بررسی کن و فقط یک JSON معتبر به زبان فارسی برگردان:
+{
+  "persianName": "نام فارسی",
+  "englishName": "نام انگلیسی",
+  "scientificName": "نام علمی",
+  "watering": "روش آبیاری",
+  "light": "نیاز نوری",
+  "temperature": "دمای مناسب",
+  "location": "مکان مناسب نگهداری",
+  "description": "معرفی کامل و نکات نگهداری"
+}
+اگر مطمئن نیستی، در نام فارسی از عبارت «احتمالاً» استفاده کن.`
+      },
+      {
+        inline_data: {
+          mime_type: mimeType,
+          data: image
+        }
       }
-    );
-
+    ]
+  }]
+})
     const result = await response.json();
 
     console.log("Gemini HTTP status:", response.status);
